@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoS Client (Normal)</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #status { margin-top: 20px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+        .btn { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Звичайний клієнт (Нормальна робота)</h1>
+    <p>Цей клієнт надсилає по одному запиту. Перевірте, як він працює під час атаки.</p>
+    
+    <button class="btn" onclick="sendRequest()">Надіслати звичайний запит</button>
+    <div id="status"></div>
+
+    <script>
+        async function sendRequest() {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = "Надсилання запиту...";
+            statusEl.className = "";
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch("http://localhost:8080/");
+                const text = await response.text();
+                const timeTaken = Date.now() - startTime;
+                
+                if (response.ok) {
+                    statusEl.textContent = `Успіх: ${text} (зайняло ${timeTaken} мс)`;
+                    statusEl.className = "success";
+                } else {
+                    statusEl.textContent = `Помилка сервера: ${response.status} (зайняло ${timeTaken} мс)`;
+                    statusEl.className = "error";
+                }
+            } catch (error) {
+                const timeTaken = Date.now() - startTime;
+                statusEl.textContent = `Помилка з'єднання: ${error.message} (зайняло ${timeTaken} мс)`;
+                statusEl.className = "error";
+            }
+        }
+    </script>
+</body>
+</html>

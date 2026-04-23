@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brute Force Client (Normal)</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f0f2f5; margin: 0; }
+        .login-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 300px; }
+        h2 { text-align: center; margin-top: 0; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        #message { margin-top: 15px; text-align: center; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Вхід до системи</h2>
+        <form id="loginForm">
+            <input type="text" id="login" name="login" placeholder="Логін" required>
+            <input type="password" id="password" name="password" placeholder="Пароль" required>
+            <button type="submit">Увійти</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = "Обробка...";
+            msgEl.className = "";
+
+            const formData = new URLSearchParams();
+            formData.append('login', document.getElementById('login').value);
+            formData.append('password', document.getElementById('password').value);
+
+            try {
+                const response = await fetch("http://localhost:8081/login", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                const text = await response.text();
+                
+                if (response.ok) {
+                    if (text.includes("Welcome")) {
+                        msgEl.textContent = text;
+                        msgEl.className = "success";
+                    } else {
+                        msgEl.textContent = text;
+                        msgEl.className = "error";
+                    }
+                } else {
+                    msgEl.textContent = `Помилка: ${response.status} ${text}`;
+                    msgEl.className = "error";
+                }
+            } catch (err) {
+                msgEl.textContent = "Помилка з'єднання з сервером";
+                msgEl.className = "error";
+            }
+        });
+    </script>
+</body>
+</html>
